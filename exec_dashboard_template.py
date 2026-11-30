@@ -325,16 +325,21 @@ def render_dashboard_html(
         대외비 경영 실적 보호를 위해 <span class="text-[#1e3a8a] font-extrabold">보안 비밀번호</span>를 입력해 주세요.
       </p>
 
-      <form id="execSecurityForm" class="space-y-3.5" autocomplete="off">
+      <div id="execSecurityForm" class="space-y-3.5">
         <div class="relative">
           <input
             id="execPinInput"
-            type="password"
+            type="text"
+            style="-webkit-text-security: disc;"
+            data-masked="1"
             inputmode="numeric"
             pattern="[0-9]*"
             maxlength="16"
             placeholder="비밀번호 입력"
             autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
             class="w-full px-4 py-4 pr-20 rounded-2xl border-2 border-slate-300 focus:border-[#1e3a8a] focus:outline-none bg-slate-50 text-slate-900 font-black text-xl tracking-[0.25em] text-center"
           />
           <button
@@ -349,11 +354,11 @@ def render_dashboard_html(
         </div>
 
         <button
-          type="submit"
+          type="button"
           id="execPinSubmitBtn"
           class="w-full py-4 rounded-2xl bg-[#1e3a8a] hover:bg-[#1e40af] active:scale-[0.99] text-white font-black text-base shadow-lg transition"
         >🔓 확인 · 대시보드 열기</button>
-      </form>
+      </div>
 
       <div class="pt-2 border-t border-slate-100 text-center text-xs text-slate-500 font-semibold">
         PC · 안드로이드 · 아이폰(iOS) 통합 보안 리포트
@@ -6277,9 +6282,10 @@ def render_dashboard_html(
 
       visBtn?.addEventListener('click', () => {
         if (!pinInput) return;
-        const nextType = pinInput.type === 'password' ? 'text' : 'password';
-        pinInput.type = nextType;
-        visBtn.textContent = nextType === 'password' ? '보기' : '숨김';
+        const currentlyMasked = pinInput.dataset.masked !== '0';
+        pinInput.dataset.masked = currentlyMasked ? '0' : '1';
+        pinInput.style.webkitTextSecurity = currentlyMasked ? 'none' : 'disc';
+        visBtn.textContent = currentlyMasked ? '숨김' : '보기';
         pinInput.focus();
       });
 
@@ -6287,8 +6293,7 @@ def render_dashboard_html(
         errEl?.classList.add('hidden');
       });
 
-      form?.addEventListener('submit', async (e) => {
-        e.preventDefault();
+      async function handlePinUnlock() {
         const pinVal = (pinInput?.value || '').trim();
         if (!pinVal) {
           pinInput?.focus();
@@ -6301,13 +6306,14 @@ def render_dashboard_html(
         }
         try {
           const saltBytes = b64ToBytes(__ENC_BUNDLE__.salt);
-          const rawKeyBytes = await deriveAesKeyBytes(pinVal, saltBytes, __ENC_BUNDLE__.iter || 600000);
-          const payloadObj = await decryptWithKeyBytes(rawKeyBytes);
+          const rawKeyBytes = await deriveAesKeyBytes(pinVal, saltBytes, __ENC_BUNDLE__.iter || 210000);
+          await decryptWithKeyBytes(rawKeyBytes);
           try {
             sessionStorage.setItem(SESSION_KEY_STORAGE, bytesToB64(rawKeyBytes));
           } catch {}
           if (pinInput) pinInput.value = '';
-          completeUnlock(payloadObj);
+          location.reload();
+          return;
         } catch (err) {
           if (errEl) errEl.classList.remove('hidden');
           if (cardEl) {
@@ -6319,11 +6325,18 @@ def render_dashboard_html(
             pinInput.select();
             pinInput.focus();
           }
-        } finally {
           if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.textContent = '🔓 확인 · 대시보드 열기';
           }
+        }
+      }
+
+      submitBtn?.addEventListener('click', handlePinUnlock);
+      pinInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handlePinUnlock();
         }
       });
     })();
