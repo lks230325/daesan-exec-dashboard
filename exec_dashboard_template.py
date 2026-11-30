@@ -310,6 +310,56 @@ def render_dashboard_html(
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <!-- 배포용 보안 비밀번호 인증 화면 (AES-256-GCM 복호화 전까지 모든 데이터 비노출) -->
+  <div id="execSecurityGate" class="min-h-screen w-full items-center justify-center p-4 bg-[#eef2f6]">
+    <div id="execSecurityCard" class="w-full max-w-[440px] bg-white border-2 border-[#1e3a8a] rounded-3xl p-6 md:p-8 shadow-2xl space-y-5 text-slate-900">
+      <div class="flex items-center gap-3.5 pb-4 border-b border-slate-200">
+        <div class="w-14 h-14 rounded-2xl bg-[#1e3a8a] text-white flex items-center justify-center text-2xl font-black shrink-0 shadow-md">🔒</div>
+        <div>
+          <div class="inline-block px-2.5 py-0.5 rounded-lg bg-blue-50 text-[#1e3a8a] font-extrabold text-xs mb-1">보안 암호화 적용 (AES-256)</div>
+          <h1 class="text-xl font-black tracking-tight text-slate-900">경영진 전용 대시보드</h1>
+        </div>
+      </div>
+
+      <p class="text-sm font-bold text-slate-700 leading-relaxed">
+        대외비 경영 실적 보호를 위해 <span class="text-[#1e3a8a] font-extrabold">보안 비밀번호</span>를 입력해 주세요.
+      </p>
+
+      <form id="execSecurityForm" class="space-y-3.5" autocomplete="off">
+        <div class="relative">
+          <input
+            id="execPinInput"
+            type="password"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            maxlength="16"
+            placeholder="비밀번호 입력"
+            autocomplete="off"
+            class="w-full px-4 py-4 pr-20 rounded-2xl border-2 border-slate-300 focus:border-[#1e3a8a] focus:outline-none bg-slate-50 text-slate-900 font-black text-xl tracking-[0.25em] text-center"
+          />
+          <button
+            type="button"
+            id="execPinToggleVisBtn"
+            class="absolute right-2.5 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-xs"
+          >보기</button>
+        </div>
+
+        <div id="execPinErrorMsg" class="hidden rounded-xl bg-red-50 border border-red-300 px-3.5 py-2.5 text-red-700 font-extrabold text-xs text-center">
+          비밀번호가 일치하지 않습니다. 다시 확인해 주세요.
+        </div>
+
+        <button
+          type="submit"
+          id="execPinSubmitBtn"
+          class="w-full py-4 rounded-2xl bg-[#1e3a8a] hover:bg-[#1e40af] active:scale-[0.99] text-white font-black text-base shadow-lg transition"
+        >🔓 확인 · 대시보드 열기</button>
+      </form>
+
+      <div class="pt-2 border-t border-slate-100 text-center text-xs text-slate-500 font-semibold">
+        PC · 안드로이드 · 아이폰(iOS) 통합 보안 리포트
+      </div>
+    </div>
+  </div>
   <div id="resetToast" class="hidden fixed top-4 right-4 z-50 bg-[var(--primary)] text-[var(--primary-foreground)] px-4 py-2 rounded-xl text-xs font-bold border border-[var(--border)]">
     전일자 기준으로 초기화되었습니다.
   </div>

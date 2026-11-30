@@ -144,6 +144,8 @@ def build_pages_dist() -> dict[str, object]:
             asset_prefix=prefix,
         )
         # Build-time security & path assertions
+        assert 'id="execSecurityGate"' in html_doc, f"execSecurityGate missing in {out_file}"
+        assert 'id="execPinInput"' in html_doc, f"execPinInput missing in {out_file}"
         assert 'name="robots" content="noindex, nofollow' in html_doc, f"robots meta missing in {out_file}"
         assert 'name="Yeti" content="noindex, nofollow' in html_doc, f"Naver Yeti meta missing in {out_file}"
         assert "const __RAW_INLINE_DATA__ = null;" in html_doc, f"Plaintext data must be null in {out_file}"
