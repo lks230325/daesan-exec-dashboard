@@ -6237,11 +6237,16 @@ def render_dashboard_html(
           aesKey,
           ctBytes
         );
+        if (__ENC_BUNDLE__.comp === 'gzip' && typeof DecompressionStream !== 'undefined') {
+          const ds = new Blob([plainBuf]).stream().pipeThrough(new DecompressionStream('gzip'));
+          return await new Response(ds).json();
+        }
         const jsonStr = new TextDecoder('utf-8').decode(plainBuf);
         return JSON.parse(jsonStr);
       }
 
       function completeUnlock(payloadObj) {
+        document.getElementById('execSecurityGate')?.remove();
         root.classList.remove('auth-locked');
         if (lockBtn) {
           lockBtn.classList.remove('hidden');
@@ -6250,7 +6255,9 @@ def render_dashboard_html(
             location.reload();
           });
         }
-        bootExecutiveDashboard(payloadObj);
+        requestAnimationFrame(() => {
+          bootExecutiveDashboard(payloadObj);
+        });
       }
 
       // 같은 브라우저 탭 세션 내 새로고침/모드 전환 시 자동 복호화

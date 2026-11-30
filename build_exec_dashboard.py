@@ -320,19 +320,22 @@ def generate_exec_guide_pdf(out_pdf: str = OUT_PDF_PATH) -> None:
 
 def encrypt_executive_payload(payload: dict[str, Any], pin: str) -> dict[str, Any]:
     import base64
+    import gzip
     import hashlib
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-    iterations = 600_000
+    iterations = 210_000
     salt = os.urandom(16)
     iv = os.urandom(12)
     key = hashlib.pbkdf2_hmac("sha256", pin.encode("utf-8"), salt, iterations, dklen=32)
     raw_bytes = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-    ct = AESGCM(key).encrypt(iv, raw_bytes, None)
+    gz_bytes = gzip.compress(raw_bytes, compresslevel=9)
+    ct = AESGCM(key).encrypt(iv, gz_bytes, None)
     return {
-        "v": 1,
+        "v": 2,
         "kdf": "PBKDF2-SHA256",
         "cipher": "AES-256-GCM",
+        "comp": "gzip",
         "iter": iterations,
         "salt": base64.b64encode(salt).decode("ascii"),
         "iv": base64.b64encode(iv).decode("ascii"),
