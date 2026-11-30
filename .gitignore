@@ -1,0 +1,16 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local secret PIN & environment files (NEVER commit)
+.deploy_pin
+.env
+*.secret
+
+# Local unencrypted standalone HTML/PDF & Windows launchers (keep local only)
+대산에프앤비_*.html
+대산에프앤비_*.pdf
+*.bat
+
+# Build output (generated in CI by GitHub Actions)
+dist/
