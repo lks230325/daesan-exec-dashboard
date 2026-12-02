@@ -188,6 +188,12 @@ class ExecDashboardHandler(BaseHTTPRequestHandler):
 class ExclusiveThreadingHTTPServer(ThreadingHTTPServer):
     allow_reuse_address = False
 
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        exc = sys.exc_info()[1]
+        if isinstance(exc, (ConnectionAbortedError, ConnectionResetError, BrokenPipeError)):
+            return
+        super().handle_error(request, client_address)
+
 
 def main() -> None:
     if not os.path.exists(OUT_PDF_PATH):

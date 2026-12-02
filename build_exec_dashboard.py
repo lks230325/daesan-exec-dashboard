@@ -125,13 +125,17 @@ def load_executive_payload(db_path: str = MASTER_DB_PATH) -> dict[str, Any]:
         pipeline.init_db(conn)
         pipeline.sync_meatbox_buyers_json(conn, pipeline.BUYERS_CACHE_JSON)
         buyers_payload = pipeline.build_buyers_payload(conn)
+        kst_tz = datetime.timezone(datetime.timedelta(hours=9))
+        yday_cutoff = (datetime.datetime.now(kst_tz).date() - datetime.timedelta(days=1)).strftime("%Y-%m-%d")
         mb_rows = conn.execute(
             "SELECT out_date, keeping, std_part, raw_item, grade_group, dlv_method, qty, kg, sales "
-            "FROM meatbox_shipments ORDER BY out_date ASC, id ASC"
+            "FROM meatbox_shipments WHERE out_date <= ? ORDER BY out_date ASC, id ASC",
+            (yday_cutoff,),
         ).fetchall()
         tm_rows = conn.execute(
             "SELECT out_date, keeping, std_part, raw_item, grade_group, qty, kg, sales "
-            "FROM topmeat_shipments ORDER BY out_date ASC, id ASC"
+            "FROM topmeat_shipments WHERE out_date <= ? ORDER BY out_date ASC, id ASC",
+            (yday_cutoff,),
         ).fetchall()
 
         all_dt = [r[0] for r in mb_rows] + [r[0] for r in tm_rows]
